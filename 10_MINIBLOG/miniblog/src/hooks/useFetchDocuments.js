@@ -1,4 +1,4 @@
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 import { db } from "../firebase/config";
 import {
   collection,
@@ -31,6 +31,12 @@ export const useFetchDocuments = (docCollection, search = null, uid = null) => {
           q = await query(
             collectionRef,
             where("tagsArray", "array-contains", search),
+            orderBy("createdAt", "desc"),
+          );
+        } else if (uid) {
+          q = await query(
+            collectionRef,
+            where("uid", "==", uid),
             orderBy("createdAt", "desc")
           );
         } else {
@@ -42,7 +48,7 @@ export const useFetchDocuments = (docCollection, search = null, uid = null) => {
             querySnapshot.docs.map((doc) => ({
               id: doc.id,
               ...doc.data(),
-            }))
+            })),
           );
         });
 
@@ -55,7 +61,7 @@ export const useFetchDocuments = (docCollection, search = null, uid = null) => {
       }
     }
     loadData();
-  }, [docCollection, documents, search, uid, cancelled]);
+  }, [docCollection, search, uid, cancelled]);
 
   useEffect(() => {
     return () => setCancelled(true);
